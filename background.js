@@ -13,7 +13,8 @@ let currentAttachments = [];
 let currentMessage = null;
 
 // Create context menus for attachments
-browser.runtime.onInstalled.addListener(async () => {
+// Menus of a persistent background page are lost on restart: create them on every load.
+async function createMenus() {
   try {
     // Remove all existing menus first to avoid conflicts
     await browser.menus.removeAll();
@@ -63,9 +64,11 @@ browser.runtime.onInstalled.addListener(async () => {
       console.warn('Failed to create menu separator:', err);
     }
   } catch (err) {
-    console.error('Error during onInstalled initialization:', err);
+    console.error('Error creating menus:', err);
   }
-});
+}
+
+createMenus();
 
 // Handle context menu clicks
 browser.menus.onClicked.addListener(async (info, tab) => {
